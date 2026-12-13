@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@theme { --font-sans: "DM Sans", sans-serif; --font-display: "Unbounded", sans-serif;
+  --color-paper: #efecf8; --color-ink: #1b1340; --color-violet: #4b2be8; --color-pink: #ff4d8d; --color-gold: #ffc23d; }
+body { @apply bg-paper text-ink font-sans; }
+h1,h2,h3 { @apply font-display; }
+input { @apply w-full min-w-0 rounded-lg border border-ink/20 bg-white px-3 py-2; }
+button { @apply rounded-full bg-violet px-5 py-2 font-semibold text-white cursor-pointer disabled:cursor-not-allowed disabled:bg-ink/25; }
+button.quiet { @apply bg-transparent text-ink ring-1 ring-ink/20; }
+:focus-visible { @apply outline-2 outline-offset-2 outline-pink; }
+/* Signature: every event is a ticket, with two punched notches at the tear line. */
+.ticket { --cut: 7.5rem; mask: radial-gradient(circle 12px at var(--cut) 0, #0000 98%, #000) top/100% 51% no-repeat,
+  radial-gradient(circle 12px at var(--cut) 100%, #0000 98%, #000) bottom/100% 51% no-repeat; }
+:root { color-scheme: dark; }
+body { background: radial-gradient(ellipse at top right, #3b1878, #0e0a24 60%) fixed #0e0a24; color: #f4f1ff; }
+input, select { @apply w-full min-w-0 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-white; }
+option { background: #1b1340; }
+button { @apply transition hover:brightness-110; background-image: linear-gradient(100deg, #7c3aed, #db2777); }
+button:disabled { background: #3a3455; }
+button.quiet { background: #ffffff0d; @apply text-white ring-1 ring-white/20; }
+.panel { @apply rounded-3xl border border-white/10 bg-white/5 p-5; }
+/* Posters use public/categories/<category>.jpg when present, otherwise this stage-light gradient. */
+.poster { background: var(--photo), radial-gradient(circle at 75% 20%, #ff4d8d, transparent 55%), linear-gradient(135deg, #4b2be8, #170d3d); background-size: cover; background-position: center; }

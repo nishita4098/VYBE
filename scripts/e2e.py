@@ -1,0 +1,75 @@
+"""Browser walk-through of every user and admin workflow. Needs a fresh server on :4000 and Python Playwright."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+SHOTS = str(Path(__file__).parent.parent / 'docs' / 'screenshots') + '/'
+
+def ok(step): print('PASS', step)
+
+def sign(page, email, new=True, password='password123'):
+    if new: page.get_by_text('Create a new account').click()
+    page.get_by_label('Email').fill(email)
+    page.get_by_label('Password').fill(password)
+    page.get_by_role('button', name='Create account' if new else 'Log in').click()
+
+def nav(page, name): page.get_by_role('button', name=name, exact=True).click()
+
+with sync_playwright() as p:
+    page = p.chromium.launch().new_page(viewport={'width': 1100, 'height': 900})
+    card = lambda name: page.locator('article').filter(has_text=name)
+    tile = lambda name: page.locator('main div.space-y-2').filter(has=page.locator('article').filter(has_text=name)).or_(card(name)).first
+    page.on('dialog', lambda d: d.accept())
+    page.goto('http://localhost:4000'); page.screenshot(path=SHOTS + 'login.png')
+    sign(page, 'admin@vybe.test'); nav(page, 'Admin'); expect(page.get_by_text('Add an event')).to_be_visible(); ok('register admin')
+    form = page.locator('form')
+    for code, name, category, price, seats in [('VB-1', 'Neon Nights', 'concert', '799', '120'), ('VB-2', 'City Derby', 'sports', '450', '0'), ('VB-3', 'Temp Show', 'theatre', '300', '5')]:
+        for label, value in [('Event code', code), ('Name', name), ('Venue', 'Arena'), ('Date and time', '2027-03-15T19:00'), ('Price (₹)', price), ('Seats', seats)]:
+            form.get_by_label(label).fill(value)
+        form.get_by_label('Category').select_option(category)
+        nav(page, 'Save event'); expect(tile(name)).to_be_visible()
+    ok('admin adds events')
+    tile('Neon').get_by_role('button', name='Edit').click(); form.get_by_label('Venue').fill('Phoenix Arena'); nav(page, 'Save event')
+    expect(tile('Neon')).to_contain_text('Phoenix Arena'); ok('admin edits event')
+    tile('Neon').get_by_role('button', name='Add 10 seats').click(); expect(tile('Neon')).to_contain_text('130 seats'); ok('admin adds seats')
+    tile('Temp').get_by_role('button', name='Delete').click(); expect(card('Temp')).to_have_count(0); ok('admin deletes event')
+    page.screenshot(path=SHOTS + 'events-admin.png', full_page=True)
+    form.get_by_label('Date and time').fill('2020-01-01T10:00'); form.get_by_label('Event code').fill('OLD')
+    for label in ['Name', 'Venue', 'Price (₹)', 'Seats']: form.get_by_label(label).fill('1')
+    form.get_by_label('Category').select_option('other'); nav(page, 'Save event')
+    assert not form.get_by_label('Date and time').evaluate('e => e.checkValidity()'); ok('past date blocked in the form')
+    art = page.context.browser.new_page(); art.set_content('<body style="margin:0;height:100vh;background:linear-gradient(120deg,#0ea5e9,#7c3aed,#f43f5e)">')
+    poster = {'name': 'poster.png', 'mimeType': 'image/png', 'buffer': art.screenshot()}; art.close()
+    tile('Neon').get_by_role('button', name='Edit').click()
+    form.get_by_label('Description').fill('An evening of live music.'); form.get_by_label('City').fill('Indore')
+    form.locator('input[type=file]').set_input_files(poster); nav(page, 'Save event')
+    expect(page.get_by_role('status').filter(has_text='Event saved')).to_be_visible(); ok('description and image upload')
+    nav(page, 'Log out'); sign(page, 'user@vybe.test'); expect(card('Neon')).to_be_visible()
+    expect(page.get_by_role('button', name='Admin')).to_have_count(0); ok('register user, no admin tools')
+    expect(card('Derby').get_by_role('button', name='Sold Out')).to_be_disabled(); ok('sold out is disabled')
+    nav(page, 'Preferences'); page.get_by_label('concert').check(); page.get_by_label('Budget').fill('1000'); nav(page, 'Save preferences')
+    expect(page.get_by_text('Preferences saved')).to_be_visible(); page.reload(); nav(page, 'Preferences')
+    expect(page.get_by_label('concert')).to_be_checked(); ok('preferences persist')
+    nav(page, 'Discover'); expect(page.get_by_text('Recommended because you enjoy concert events')).to_be_visible(); ok('explained recommendation')
+    nav(page, 'Next featured event'); ok('carousel')
+    page.screenshot(path=SHOTS + 'discover.png', full_page=True)
+    card('Neon').get_by_role('button', name='Save Neon Nights').click(); page.reload()
+    expect(page.get_by_role('button', name='Unsave Neon Nights')).to_be_visible(); ok('saved event persists')
+    nav(page, 'sports'); expect(page.locator('article')).to_have_count(1); nav(page, 'All'); ok('category filter')
+    card('Neon').get_by_role('button', name='Book').click(); page.get_by_label('Tickets').fill('2')
+    nav(page, 'Review booking'); nav(page, 'Confirm booking'); expect(page.get_by_role('status')).to_contain_text('1,598'); ok('book tickets')
+    page.screenshot(path=SHOTS + 'confirmation.png')
+    nav(page, 'My Bookings'); expect(page.locator('article')).to_contain_text('₹1,598'); page.screenshot(path=SHOTS + 'bookings.png')
+    nav(page, 'Cancel'); expect(page.locator('article')).to_contain_text('cancelled'); ok('cancel booking')
+    nav(page, 'Discover'); expect(tile('Neon')).to_contain_text('130 seats'); ok('seats restored')
+    nav(page, 'Discover'); card('Neon').get_by_role('button', name='Book').click(); nav(page, 'Review booking'); nav(page, 'Confirm booking')
+    expect(page.get_by_role('status')).to_contain_text('confirmed'); nav(page, 'Back to events')
+    expect(page.get_by_role('region', name='Trending this week')).to_contain_text('Neon'); expect(page.get_by_role('region', name='Most popular')).to_contain_text('Neon'); ok('trending and popular')
+    page.screenshot(path=SHOTS + 'trending.png', full_page=True)
+    nav(page, 'Log out'); sign(page, 'admin@vybe.test', False); nav(page, 'Admin')
+    expect(page.get_by_text('Tickets sold')).to_be_visible(); page.screenshot(path=SHOTS + 'analytics.png', full_page=True); ok('admin analytics')
+    page.set_viewport_size({'width': 390, 'height': 844}); assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'); ok('analytics fits mobile')
+    nav(page, 'Discover'); expect(card('Neon')).to_be_visible()
+    page.set_viewport_size({'width': 390, 'height': 844}); page.screenshot(path=SHOTS + 'mobile.png')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'); ok('no sideways scroll on mobile')
+    nav(page, 'Log out'); sign(page, 'user@vybe.test', False, 'wrongpassword'); expect(page.get_by_role('alert')).to_be_visible()
+    page.get_by_label('Password').fill('password123'); nav(page, 'Log in'); expect(tile('Neon')).to_be_visible(); ok('wrong password, then login')

@@ -1,0 +1,22 @@
+PASS register admin
+PASS admin adds events
+PASS admin edits event
+PASS admin adds seats
+PASS admin deletes event
+PASS past date blocked in the form
+PASS description and image upload
+PASS register user, no admin tools
+PASS sold out is disabled
+PASS preferences persist
+PASS explained recommendation
+PASS carousel
+PASS saved event persists
+PASS category filter
+PASS book tickets
+PASS cancel booking
+PASS seats restored
+PASS trending and popular
+PASS admin analytics
+PASS analytics fits mobile
+PASS no sideways scroll on mobile
+PASS wrong password, then login

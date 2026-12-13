@@ -1,0 +1,62 @@
+# server
+
+> server@1.0.0 test
+> vitest run --coverage
+
+
+ RUN  v5.1.2 /home/claude/vybe/server
+      Coverage enabled with v8
+
+ ✓ tests/api.test.ts (14 tests) 4373ms
+   ✓ auth (2)
+     ✓ logs in, rejects bad passwords, duplicates and weak input 523ms
+   ✓ events (3)
+     ✓ rejects duplicate codes on add and update, and invalid fields 320ms
+   ✓ bookings (9)
+     ✓ rejects 1.5 tickets without changing seats 321ms
+     ✓ refuses to book a started event 307ms
+     ✓ lets only the owner cancel, once, and returns seats 310ms
+ ✓ tests/hardening.test.ts (5 tests) 490ms
+ ✓ tests/insights.test.ts (4 tests) 337ms
+ ✓ tests/features.test.ts (3 tests) 238ms
+
+ Test Files  4 passed (4)
+      Tests  26 passed (26)
+   Start at  07:35:52
+   Duration  6.99s (tests 86%, import 12%, worker 1%, transform 1%)
+
+ % Coverage report from v8
+---------------|---------|----------|---------|---------|-------------------
+File           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+---------------|---------|----------|---------|---------|-------------------
+All files      |   98.68 |    87.05 |    98.5 |     100 |                   
+ app.ts        |   96.29 |    46.15 |     100 |     100 | 24-62             
+ auth.ts       |     100 |    92.85 |     100 |     100 | 28                
+ bookings.ts   |     100 |      100 |     100 |     100 |                   
+ categories.ts |     100 |      100 |     100 |     100 |                   
+ db.ts         |     100 |      100 |     100 |     100 |                   
+ events.ts     |     100 |      100 |     100 |     100 |                   
+ insights.ts   |   97.29 |    93.75 |   91.66 |     100 | 53                
+ recommend.ts  |     100 |    88.88 |     100 |     100 | 20-21             
+ validation.ts |     100 |      100 |     100 |     100 |                   
+---------------|---------|----------|---------|---------|-------------------
+
+# client
+
+> client@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/claude/vybe/client
+
+ ✓ src/ui.test.tsx (6 tests) 451ms
+ ✓ src/rules.test.ts (1 test) 3ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  07:36:00
+   Duration  1.65s (environment 45%, tests 33%, import 15%, transform 5%, worker 1%)
+
+    Isolate  2 workers spawned · ~435ms startup each (spawn + environment, per file)
+             at least ~435ms faster with isolate: false — reuses workers across files instead of one per file
+

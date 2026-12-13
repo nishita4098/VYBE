@@ -1,0 +1,10 @@
+ [32m✓[39m tests/api.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 3271[2mms[22m[39m
+   [32m✓[39m auth [2m(2)[22m
+     [33m[2m✓[22m[39m logs in, rejects bad passwords, duplicates and weak input[33m 405[2mms[22m[39m
+[31m     [31m×[31m answers 400 or 401, never 500, when the body is missing[39m[32m 129[2mms[22m[39m
+[31m     [31m×[31m rejects a non-finite price[39m[32m 75[2mms[22m[39m
+[31m     [31m×[31m rounds totals to paise[39m[32m 77[2mms[22m[39m
+     [32m✓[39m rejects forged and expired tokens[32m 6[2mms[22m[39m
+     [32m✓[39m keeps data after the database is reopened[32m 69[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m16 passed[39m[22m[90m (19)[39m
